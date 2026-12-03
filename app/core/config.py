@@ -36,6 +36,9 @@ class Settings(BaseSettings):
 
     enable_docs: bool = Field(default=True, alias="ENABLE_DOCS")
 
+    # Clave para consultar los leads (GET /api/contact). Si está vacía, la consulta queda apagada.
+    admin_api_key: str | None = Field(default=None, alias="ADMIN_API_KEY")
+
     # ---------------- Helpers ----------------
     def cors_origins(self) -> list[str]:
         values = [o.strip() for o in self.frontend_url.split(",") if o.strip()]

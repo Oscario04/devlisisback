@@ -7,6 +7,7 @@ from app.api.dependencies import (
     get_client_ip,
     get_contact_service,
     get_turnstile_service,
+    require_admin_key,
 )
 from app.schemas.contact import (
     ContactRequestCreate,
@@ -46,10 +47,11 @@ def create_contact_request(
     "",
     response_model=ContactRequestListResponse,
     summary="List contact requests",
+    dependencies=[Depends(require_admin_key)],
 )
 def list_contact_requests(
     service: ContactService = Depends(get_contact_service),
 ) -> ContactRequestListResponse:
-    # TODO: Este endpoint será protegido con JWT en la siguiente fase.
+    # Protegido: requiere el encabezado X-Admin-Key igual a ADMIN_API_KEY.
     items = service.list_contact_requests()
     return ContactRequestListResponse(items=[ContactRequestResponse.model_validate(item) for item in items])

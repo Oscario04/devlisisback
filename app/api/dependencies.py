@@ -1,4 +1,6 @@
-from fastapi import Depends, HTTPException, Request
+import secrets
+
+from fastapi import Depends, Header, HTTPException, Request
 from pymongo.database import Database
 from starlette import status
 
@@ -58,3 +60,12 @@ def enforce_contact_rate_limit(client_ip: str = Depends(get_client_ip)) -> None:
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Too many requests.",
         )
+
+def require_admin_key(x_admin_key: str | None = Header(default=None)) -> None:
+    """Solo deja pasar si el encabezado X-Admin-Key coincide con ADMIN_API_KEY."""
+    expected = get_settings().admin_api_key
+    if not expected:
+        # Sin clave configurada, la consulta de leads no existe para nadie.
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    if not x_admin_key or not secrets.compare_digest(x_admin_key, expected):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")

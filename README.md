@@ -47,7 +47,7 @@ uvicorn app.main:app --reload
 
 - `GET /health`
 - `POST /api/contact`
-- `GET /api/contact` (pendiente de proteger con JWT)
+- `GET /api/contact` (protegido: requiere el encabezado `X-Admin-Key` igual a `ADMIN_API_KEY`; si no está configurada, responde 404)
 
 ## Docs
 
@@ -80,6 +80,7 @@ Este repo ya incluye los archivos necesarios para desplegar FastAPI en Vercel:
 - `SMTP_FROM`
 - `SMTP_USE_TLS`
 - `FRONTEND_URL`
+- `ADMIN_API_KEY` (opcional; sin ella no se pueden consultar los leads por la API)
 
 ### Verificación
 
